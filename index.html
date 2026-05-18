@@ -3,21 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>LITRIX — Das Epochen-Arcade · Texte um 1900</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
 <style>
   /* OpenDyslexic via CDN */
   @font-face{
     font-family:'OpenDyslexic';
     src:url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/woff/OpenDyslexic-Regular.woff') format('woff');
-    font-weight:400; font-style:normal; font-display:swap;
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
   }
+
   @font-face{
     font-family:'OpenDyslexic';
     src:url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/woff/OpenDyslexic-Bold.woff') format('woff');
-    font-weight:700; font-style:normal; font-display:swap;
+    font-weight:700;
+    font-style:normal;
+    font-display:swap;
   }
-</style>
-<style>
+
   :root{
     --bg:#0d0221;
     --fg:#fffbe0;
@@ -25,6 +31,7 @@
     --accent2:#26eaff;
     --good:#7fff4f;
     --bad:#ff4040;
+
     --nat:#6b7a2e;
     --imp:#c98aa0;
     --sym:#7c2bb8;
@@ -32,23 +39,45 @@
     --nr:#3aa8a8;
     --exp:#d92020;
   }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html,body{height:100%; background:var(--bg); color:var(--fg); font-family:"VT323",monospace; image-rendering:pixelated; overflow:hidden;}
+
+  *{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+  }
+
+  html, body{
+    height:100%;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:"VT323", monospace;
+    overflow:hidden;
+  }
+
   body{
     background:
       radial-gradient(ellipse at center, #1a0540 0%, #0d0221 70%, #000 100%),
       repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.25) 3px, rgba(0,0,0,0.25) 3px);
-    display:flex; align-items:center; justify-content:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
     padding:10px;
   }
-  /* CRT scanline overlay */
+
   body::after{
-    content:""; position:fixed; inset:0; pointer-events:none;
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
     background:repeating-linear-gradient(0deg, rgba(0,0,0,0.15), rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px);
     z-index:9999;
   }
+
   body::before{
-    content:""; position:fixed; inset:0; pointer-events:none;
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
     background:radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 100%);
     z-index:9998;
   }
@@ -57,154 +86,475 @@
     width:min(960px, 100%);
     height:min(640px, 100vh);
     border:4px solid var(--accent2);
-    box-shadow: 0 0 0 4px var(--bg), 0 0 30px var(--accent), 0 0 60px var(--accent2);
+    box-shadow:0 0 0 4px var(--bg), 0 0 30px var(--accent), 0 0 60px var(--accent2);
     background:#1a0540;
     position:relative;
     overflow:hidden;
   }
 
-  .pixel-font{ font-family:"Press Start 2P",monospace; }
-
-  /* ====== TITLE SCREEN ====== */
-  .screen{ position:absolute; inset:0; padding:24px; display:none; flex-direction:column;}
-  .screen.active{ display:flex; }
-
-  #titleScreen{ align-items:center; justify-content:center; text-align:center; gap:20px; }
-  .logo{
-    font-family:"Press Start 2P",monospace;
-    font-size:52px; color:var(--accent);
-    text-shadow: 4px 4px 0 var(--accent2), 8px 8px 0 var(--fg);
-    letter-spacing:6px;
-    animation: bounce 0.7s ease-in-out infinite alternate;
+  .pixel-font{
+    font-family:"Press Start 2P", monospace;
   }
-  @keyframes bounce{ from{transform:translateY(0)} to{transform:translateY(-6px)} }
-  .sub{ font-size:28px; color:var(--fg); letter-spacing:2px;}
-  .blink{ animation:blink 1s steps(2) infinite; font-size:22px; margin-top:30px; color:var(--accent2); font-family:"Press Start 2P",monospace;}
-  @keyframes blink{ 50%{ opacity:0; }}
-  .credit{ font-size:18px; color:#888; margin-top:auto; position:absolute; bottom:14px; left:0; right:0; text-align:center;}
 
-  /* ====== HUD ====== */
+  /* A11Y-Leiste */
+  .a11y-bar{
+    position:absolute;
+    top:10px;
+    right:10px;
+    display:flex;
+    gap:8px;
+    z-index:100;
+  }
+
+  .a11y-btn{
+    font-family:"Press Start 2P", monospace;
+    font-size:9px;
+    background:#000;
+    color:var(--accent2);
+    border:2px solid var(--accent2);
+    padding:6px 9px;
+    cursor:pointer;
+    letter-spacing:1px;
+  }
+
+  .a11y-btn.on{
+    background:var(--accent2);
+    color:#000;
+  }
+
+  /* Screens */
+  .screen{
+    position:absolute;
+    inset:0;
+    padding:24px;
+    display:none;
+    flex-direction:column;
+  }
+
+  .screen.active{
+    display:flex;
+  }
+
+  /* Titelbildschirm */
+  #titleScreen{
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:20px;
+  }
+
+  .logo{
+    font-family:"Press Start 2P", monospace;
+    font-size:52px;
+    color:var(--accent);
+    text-shadow:4px 4px 0 var(--accent2), 8px 8px 0 var(--fg);
+    letter-spacing:6px;
+    animation:bounce 0.7s ease-in-out infinite alternate;
+  }
+
+  @keyframes bounce{
+    from{ transform:translateY(0); }
+    to{ transform:translateY(-6px); }
+  }
+
+  .sub{
+    font-size:28px;
+    color:var(--fg);
+    letter-spacing:2px;
+  }
+
+  .blink{
+    animation:blink 1s steps(2) infinite;
+    font-size:22px;
+    margin-top:20px;
+    color:var(--accent2);
+    font-family:"Press Start 2P", monospace;
+  }
+
+  @keyframes blink{
+    50%{ opacity:0; }
+  }
+
+  .credit{
+    font-size:18px;
+    color:#aaa;
+    position:absolute;
+    bottom:14px;
+    left:20px;
+    right:20px;
+    text-align:center;
+  }
+
+  /* Buttons */
+  .btn{
+    font-family:"Press Start 2P", monospace;
+    font-size:10px;
+    padding:12px 10px;
+    border:3px solid var(--fg);
+    background:#000;
+    color:var(--fg);
+    cursor:pointer;
+    text-align:center;
+    transition:transform 0.08s, background 0.1s;
+    text-transform:uppercase;
+    line-height:1.5;
+    min-height:58px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .btn:hover{
+    transform:translate(-2px,-2px);
+    box-shadow:4px 4px 0 var(--fg);
+  }
+
+  .btn:active{
+    transform:translate(0,0);
+    box-shadow:none;
+  }
+
+  .btn .y{
+    display:block;
+    font-size:8px;
+    opacity:0.7;
+    margin-top:6px;
+    font-weight:normal;
+  }
+
+  .btn.nat{
+    border-color:var(--nat);
+    color:var(--nat);
+  }
+
+  .btn.imp{
+    border-color:var(--imp);
+    color:var(--imp);
+  }
+
+  .btn.sym{
+    border-color:var(--sym);
+    color:#b06fe0;
+  }
+
+  .btn.wm{
+    border-color:var(--wm);
+    color:var(--wm);
+  }
+
+  .btn.nr{
+    border-color:var(--nr);
+    color:var(--nr);
+  }
+
+  .btn.exp{
+    border-color:var(--exp);
+    color:var(--exp);
+  }
+
+  .btn.correct{
+    background:var(--good);
+    color:#000;
+    animation:flash 0.5s 3;
+  }
+
+  .btn.wrong{
+    background:var(--bad);
+    color:#000;
+    animation:shake 0.4s;
+  }
+
+  .btn.disabled{
+    opacity:0.45;
+    pointer-events:none;
+  }
+
+  @keyframes flash{
+    50%{ filter:brightness(1.8); }
+  }
+
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-6px); }
+    75%{ transform:translateX(6px); }
+  }
+
+  /* HUD */
   .hud{
-    height:44px; background:#000; border-bottom:3px solid var(--accent2);
-    display:flex; align-items:center; justify-content:space-between;
-    padding:0 14px; font-family:"Press Start 2P",monospace; font-size:14px;
+    height:44px;
+    background:#000;
+    border-bottom:3px solid var(--accent2);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 14px;
+    font-family:"Press Start 2P", monospace;
+    font-size:14px;
     color:var(--fg);
   }
-  .hud .item{ display:flex; gap:8px; align-items:center;}
-  .hud .lives{ color:var(--bad);}
-  .heart{ color:var(--bad); }
-  .heart.gone{ color:#333; }
 
-  /* ====== GAME ====== */
-  #gameScreen{ padding:0; }
-  .game-body{ flex:1; padding:18px; display:flex; flex-direction:column; gap:14px; overflow:hidden;}
+  .hud .item{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+
+  .heart{
+    color:var(--bad);
+  }
+
+  .heart.gone{
+    color:#333;
+  }
+
+  /* Tutorial */
+  #tutorialScreen{
+    padding:0;
+  }
+
+  .tut-head{
+    background:#000;
+    border-bottom:3px solid var(--accent2);
+    padding:10px 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:"Press Start 2P", monospace;
+    font-size:12px;
+  }
+
+  .tut-head .pages{
+    color:var(--accent2);
+  }
+
+  .tut-body{
+    flex:1;
+    padding:20px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    overflow:auto;
+  }
+
+  .tut-epoch-name{
+    font-family:"Press Start 2P", monospace;
+    font-size:22px;
+    letter-spacing:2px;
+    text-shadow:3px 3px 0 #000;
+  }
+
+  .tut-years{
+    font-family:"Press Start 2P", monospace;
+    font-size:11px;
+    color:var(--fg);
+    opacity:0.8;
+  }
+
+  .tut-tagline{
+    font-size:22px;
+    color:var(--accent2);
+    font-style:italic;
+  }
+
+  .tut-features{
+    list-style:none;
+    padding:0;
+    margin:6px 0;
+  }
+
+  .tut-features li{
+    font-size:20px;
+    padding:4px 0 4px 24px;
+    position:relative;
+    line-height:1.3;
+  }
+
+  .tut-features li::before{
+    content:"▶";
+    position:absolute;
+    left:0;
+    color:var(--accent);
+    font-size:14px;
+    top:6px;
+  }
+
+  .tut-quote{
+    background:#000;
+    border-left:4px solid var(--accent);
+    padding:10px 14px;
+    font-size:20px;
+    color:#ddd;
+    white-space:pre-line;
+  }
+
+  .tut-quote .src{
+    display:block;
+    font-size:14px;
+    color:#888;
+    margin-top:6px;
+  }
+
+  .tut-nav{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 16px;
+    border-top:3px solid var(--accent2);
+    background:#000;
+  }
+
+  .tut-nav .btn{
+    flex:1;
+    min-height:auto;
+    padding:12px 10px;
+    font-size:11px;
+  }
+
+  .dots{
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+
+  .dot{
+    width:10px;
+    height:10px;
+    background:#333;
+    border:2px solid #555;
+  }
+
+  .dot.active{
+    background:var(--accent);
+    border-color:var(--accent2);
+  }
+
+  .dot.done{
+    background:var(--good);
+    border-color:var(--good);
+  }
+
+  /* Game */
+  #gameScreen{
+    padding:0;
+  }
+
+  .game-body{
+    flex:1;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    overflow:hidden;
+  }
 
   .text-card{
-    flex:1; background:#000;
+    flex:1;
+    background:#000;
     border:3px solid var(--accent2);
     padding:18px;
-    font-family:"VT323",monospace;
-    font-size:22px; line-height:1.3;
+    font-family:"VT323", monospace;
+    font-size:22px;
+    line-height:1.3;
     color:var(--fg);
     overflow:auto;
     white-space:pre-line;
     position:relative;
   }
+
   .text-card::before{
     content:"\\\\ TEXT-FRAGMENT \\\\";
-    position:absolute; top:-12px; left:14px; background:#1a0540;
-    padding:0 8px; font-family:"Press Start 2P",monospace; font-size:10px;
+    position:absolute;
+    top:-12px;
+    left:14px;
+    background:#1a0540;
+    padding:0 8px;
+    font-family:"Press Start 2P", monospace;
+    font-size:10px;
     color:var(--accent2);
   }
-  .text-card.streit::before{ content:"⚖ STREITKARTE \\\\"; color:var(--accent); }
 
   .choices{
-    display:grid; grid-template-columns: repeat(6, 1fr); gap:5px;
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:5px;
   }
-  .btn{
-    font-family:"Press Start 2P",monospace; font-size:7px;
-    padding:10px 3px; border:3px solid var(--fg); background:#000; color:var(--fg);
-    cursor:pointer; text-align:center;
-    transition: transform 0.08s, background 0.1s;
-    text-transform:uppercase; letter-spacing:0;
-    line-height:1.5;
-    min-height:58px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    word-break:break-word; hyphens:auto;
-  }
-  .btn .y{ display:block; font-size:7px; opacity:0.7; margin-top:6px; letter-spacing:0; font-weight:normal;}
-  .btn:hover{ transform: translate(-2px,-2px); box-shadow:4px 4px 0 var(--fg); }
-  .btn:active{ transform: translate(0,0); box-shadow:none; }
 
-  .btn.nat{ border-color:var(--nat); color:var(--nat);}
-  .btn.imp{ border-color:var(--imp); color:var(--imp);}
-  .btn.sym{ border-color:var(--sym); color:#b06fe0;}
-  .btn.wm { border-color:var(--wm);  color:var(--wm);}
-  .btn.nr { border-color:var(--nr);  color:var(--nr);}
-  .btn.exp{ border-color:var(--exp); color:var(--exp);}
-
-  .btn.correct{ background:var(--good); color:#000; animation: flash 0.5s 3;}
-  .btn.wrong  { background:var(--bad);  color:#000; animation: shake 0.4s;}
-  .btn.disabled{ opacity:0.4; pointer-events:none;}
-  @keyframes flash{ 50%{ filter: brightness(1.8);} }
-  @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
-
-  /* ====== FEEDBACK PANEL ====== */
   .feedback{
-    background:#000; border:3px solid var(--fg); padding:12px 16px;
-    font-family:"VT323",monospace; font-size:20px;
+    background:#000;
+    border:3px solid var(--fg);
+    padding:12px 16px;
+    font-family:"VT323", monospace;
+    font-size:20px;
     display:none;
   }
-  .feedback.show{ display:block; }
-  .feedback.right{ border-color:var(--good); color:var(--good);}
-  .feedback.miss { border-color:var(--bad);  color:var(--bad);}
-  .feedback b{ font-family:"Press Start 2P",monospace; font-size:11px;}
-  .feedback .next{
-    float:right; font-family:"Press Start 2P",monospace; font-size:10px;
-    border:2px solid var(--accent2); padding:6px 10px; color:var(--accent2);
-    background:#000; cursor:pointer;
+
+  .feedback.show{
+    display:block;
   }
-  .feedback .next:hover{ background:var(--accent2); color:#000;}
 
-  /* ====== GAME OVER ====== */
-  #endScreen{ align-items:center; justify-content:center; text-align:center; gap:18px;}
-  .end-title{ font-family:"Press Start 2P",monospace; font-size:42px; color:var(--accent);
-    text-shadow: 3px 3px 0 var(--accent2);}
-  .end-stats{ font-size:30px; line-height:1.6;}
-  .end-grade{ font-family:"Press Start 2P",monospace; font-size:60px; color:var(--good); margin:20px 0;}
+  .feedback.right{
+    border-color:var(--good);
+    color:var(--good);
+  }
 
-  /* === BIG PIXEL HEART ICONS === */
-  .pixel-heart{ display:inline-block; width:18px; height:18px; image-rendering:pixelated; position:relative;}
-  
-  /* ===== RESPONSIVE ===== */
-  /* ===== TUTORIAL ===== */
-  #tutorialScreen{ padding:0;}
-  .tut-head{ background:#000; border-bottom:3px solid var(--accent2); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-family:"Press Start 2P",monospace; font-s[...]
-  .tut-head .pages{ color:var(--accent2);}
-  .tut-body{ flex:1; padding:20px 24px; display:flex; flex-direction:column; gap:14px; overflow:auto;}
-  .tut-epoch-name{ font-family:"Press Start 2P",monospace; font-size:22px; letter-spacing:2px; text-shadow:3px 3px 0 #000;}
-  .tut-years{ font-family:"Press Start 2P",monospace; font-size:11px; color:var(--fg); opacity:0.8;}
-  .tut-tagline{ font-size:22px; color:var(--accent2); font-style:italic; margin-top:-4px;}
-  .tut-features{ list-style:none; padding:0; margin:6px 0;}
-  .tut-features li{ font-size:20px; padding:4px 0 4px 24px; position:relative; line-height:1.3;}
-  .tut-features li::before{ content:"\25B6"; position:absolute; left:0; color:var(--accent); font-size:14px; top:6px;}
-  .tut-quote{ background:#000; border-left:4px solid var(--accent); padding:10px 14px; font-size:20px; color:#ddd; white-space:pre-line;}
-  .tut-quote .src{ display:block; font-size:14px; color:#888; margin-top:6px;}
-  .tut-nav{ display:flex; justify-content:space-between; gap:10px; padding:12px 16px; border-top:3px solid var(--accent2); background:#000;}
-  .tut-nav .btn{ flex:1; min-height:auto; padding:12px 10px; font-size:11px;}
-  .epoch-chip{ display:inline-block; width:18px; height:18px; vertical-align:middle; margin-right:8px; border:2px solid var(--fg);}
-  .dots{ display:flex; gap:6px;}
-  .dot{ width:10px; height:10px; background:#333; border:2px solid #555;}
-  .dot.active{ background:var(--accent); border-color:var(--accent2);}
-  .dot.done{ background:var(--good); border-color:var(--good);}
+  .feedback.miss{
+    border-color:var(--bad);
+    color:var(--bad);
+  }
 
-  /* ===================================================
-     ACCESSIBILITY: LRS / DYSLEXIE-MODUS
-     =================================================== */
+  .feedback b{
+    font-family:"Press Start 2P", monospace;
+    font-size:11px;
+  }
+
+  .feedback .next{
+    float:right;
+    font-family:"Press Start 2P", monospace;
+    font-size:10px;
+    border:2px solid var(--accent2);
+    padding:6px 10px;
+    color:var(--accent2);
+    background:#000;
+    cursor:pointer;
+  }
+
+  .feedback .next:hover{
+    background:var(--accent2);
+    color:#000;
+  }
+
+  /* Ende */
+  #endScreen{
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:18px;
+  }
+
+  .end-title{
+    font-family:"Press Start 2P", monospace;
+    font-size:42px;
+    color:var(--accent);
+    text-shadow:3px 3px 0 var(--accent2);
+  }
+
+  .end-stats{
+    font-size:30px;
+    line-height:1.6;
+  }
+
+  .end-grade{
+    font-family:"Press Start 2P", monospace;
+    font-size:60px;
+    color:var(--good);
+    margin:20px 0;
+  }
+
+  /* LRS / Dyslexie-Modus */
   body.a11y-dys .pixel-font,
   body.a11y-dys .logo,
   body.a11y-dys .blink,
-  body.a11y-dys .sub.pixel-font,
   body.a11y-dys .hud,
   body.a11y-dys .btn,
   body.a11y-dys .feedback b,
@@ -213,140 +563,686 @@
   body.a11y-dys .end-grade,
   body.a11y-dys .tut-head,
   body.a11y-dys .tut-epoch-name,
-  body.a11y-dys .tut-years,
-  body.a11y-dys [style*="Press Start 2P"]{
-    font-family: "OpenDyslexic", "Comic Sans MS", sans-serif !important;
-    letter-spacing: 0.04em !important;
+  body.a11y-dys .tut-years{
+    font-family:"OpenDyslexic", "Comic Sans MS", sans-serif !important;
+    letter-spacing:0.04em !important;
     text-shadow:none !important;
   }
-  body.a11y-dys, body.a11y-dys .text-card, body.a11y-dys .tut-body,
-  body.a11y-dys .end-stats, body.a11y-dys .sub{
-    font-family:"OpenDyslexic","Comic Sans MS",sans-serif !important;
+
+  body.a11y-dys,
+  body.a11y-dys .text-card,
+  body.a11y-dys .tut-body,
+  body.a11y-dys .end-stats,
+  body.a11y-dys .sub{
+    font-family:"OpenDyslexic", "Comic Sans MS", sans-serif !important;
     letter-spacing:0.03em;
     line-height:1.55 !important;
   }
-  body.a11y-dys .text-card{ font-size:24px !important; line-height:1.7 !important; word-spacing:0.1em;}
-  body.a11y-dys .tut-features li{ font-size:21px;}
-  body.a11y-dys .btn{ font-size:13px !important; min-height:64px;}
-  body.a11y-dys .btn .y{ font-size:11px !important;}
-  body.a11y-dys .logo{ font-size:42px !important;}
-  /* Animationen / Flacker-Effekte abschalten */
+
+  body.a11y-dys .text-card{
+    font-size:24px !important;
+    line-height:1.7 !important;
+    word-spacing:0.1em;
+  }
+
+  body.a11y-dys .btn{
+    font-size:13px !important;
+    min-height:64px;
+  }
+
+  body.a11y-dys .btn .y{
+    font-size:11px !important;
+  }
+
+  body.a11y-dys .logo{
+    font-size:42px !important;
+  }
+
   body.a11y-dys .logo,
   body.a11y-dys .blink,
   body.a11y-dys .btn.correct,
-  body.a11y-dys .btn.wrong{ animation:none !important;}
+  body.a11y-dys .btn.wrong{
+    animation:none !important;
+  }
+
   body.a11y-dys::after,
-  body.a11y-dys::before{ display:none !important;} /* CRT-Scanlines + Vignette aus */
-  body.a11y-dys{ background:#0d0221 !important;}
+  body.a11y-dys::before{
+    display:none !important;
+  }
 
-  /* ===================================================
-     ACCESSIBILITY: FARBENBLIND-MODUS (Okabe-Ito-Palette)
-     =================================================== */
+  body.a11y-dys{
+    background:#0d0221 !important;
+  }
+
+  body.a11y-dys .a11y-btn{
+    font-family:"OpenDyslexic", sans-serif !important;
+    font-size:13px;
+  }
+
+  /* Farbenblind-Modus */
   body.a11y-cb{
-    --nat:#E69F00; /* orange   */
-    --imp:#56B4E9; /* sky blue */
-    --sym:#CC79A7; /* purple   */
-    --wm: #F0E442; /* yellow   */
-    --nr: #009E73; /* green    */
-    --exp:#D55E00; /* vermilion*/
+    --nat:#E69F00;
+    --imp:#56B4E9;
+    --sym:#CC79A7;
+    --wm:#F0E442;
+    --nr:#009E73;
+    --exp:#D55E00;
   }
-  body.a11y-cb .btn.sym{ color:#CC79A7 !important;}
-  /* Zusätzliche Form-Codierung: Icon vor jedem Epochen-Button */
-  body.a11y-cb .btn.nat::before{ content:"▲ "; }
-  body.a11y-cb .btn.imp::before{ content:"● "; }
-  body.a11y-cb .btn.sym::before{ content:"♦ "; }
-  body.a11y-cb .btn.wm::before { content:"■ "; }
-  body.a11y-cb .btn.nr::before { content:"✦ "; }
-  body.a11y-cb .btn.exp::before{ content:"✖ "; }
-  body.a11y-cb .btn[class*=" "]::before{ display:block; font-size:14px; margin-bottom:2px;}
-  /* Dickerer Rahmen + unterschiedliche Border-Stile als zweiter Kanal */
-  body.a11y-cb .btn{ border-width:4px !important;}
-  body.a11y-cb .btn.nat{ border-style:solid;}
-  body.a11y-cb .btn.imp{ border-style:dashed;}
-  body.a11y-cb .btn.sym{ border-style:double;}
-  body.a11y-cb .btn.wm { border-style:dotted;}
-  body.a11y-cb .btn.nr { border-style:groove;}
-  body.a11y-cb .btn.exp{ border-style:ridge;}
-  /* Richtig/Falsch nicht nur über Farbe */
-  body.a11y-cb .btn.correct{ background:#009E73 !important; color:#000 !important; outline:4px solid #fff;}
-  body.a11y-cb .btn.correct::after{ content:" ✓"; font-weight:bold;}
-  body.a11y-cb .btn.wrong{ background:#D55E00 !important; color:#fff !important; outline:4px dashed #fff;}
-  body.a11y-cb .btn.wrong::after{ content:" ✗"; font-weight:bold;}
 
-  /* A11y-Leiste auf dem Titelbildschirm */
-  .a11y-bar{ position:absolute; top:10px; right:10px; display:flex; gap:8px; z-index:10;}
-  .a11y-btn{
-    font-family:"Press Start 2P",monospace; font-size:9px;
-    background:#000; color:var(--accent2); border:2px solid var(--accent2);
-    padding:6px 9px; cursor:pointer; letter-spacing:1px;
+  body.a11y-cb .btn.sym{
+    color:#CC79A7 !important;
   }
-  .a11y-btn.on{ background:var(--accent2); color:#000;}
-  body.a11y-dys .a11y-btn{ font-family:"OpenDyslexic",sans-serif !important; font-size:13px;}
 
-  @media (max-width: 900px){
-    #choices{ grid-template-columns: repeat(3, 1fr) !important;}
-    .btn{ font-size:10px; min-height:62px;}
-    .btn .y{ font-size:8px;}
+  body.a11y-cb .btn.nat::before{
+    content:"▲ ";
   }
-  @media (max-width: 700px){
-    .logo{ font-size:36px;}
-    .sub{ font-size:20px;}
-    .text-card{ font-size:18px;}
-    .btn{ font-size:9px; padding:8px 3px; min-height:56px;}
-    .btn .y{ font-size:7px;}
-    #choices{ grid-template-columns: repeat(2, 1fr) !important;}
-    .hud{ font-size:11px;}
-    .end-title{ font-size:28px;}
-    .tut-epoch-name{ font-size:16px;}
-    .tut-features li{ font-size:17px;}
+
+  body.a11y-cb .btn.imp::before{
+    content:"● ";
+  }
+
+  body.a11y-cb .btn.sym::before{
+    content:"♦ ";
+  }
+
+  body.a11y-cb .btn.wm::before{
+    content:"■ ";
+  }
+
+  body.a11y-cb .btn.nr::before{
+    content:"✦ ";
+  }
+
+  body.a11y-cb .btn.exp::before{
+    content:"✖ ";
+  }
+
+  body.a11y-cb .btn{
+    border-width:4px !important;
+  }
+
+  body.a11y-cb .btn.nat{
+    border-style:solid;
+  }
+
+  body.a11y-cb .btn.imp{
+    border-style:dashed;
+  }
+
+  body.a11y-cb .btn.sym{
+    border-style:double;
+  }
+
+  body.a11y-cb .btn.wm{
+    border-style:dotted;
+  }
+
+  body.a11y-cb .btn.nr{
+    border-style:groove;
+  }
+
+  body.a11y-cb .btn.exp{
+    border-style:ridge;
+  }
+
+  body.a11y-cb .btn.correct{
+    background:#009E73 !important;
+    color:#000 !important;
+    outline:4px solid #fff;
+  }
+
+  body.a11y-cb .btn.correct::after{
+    content:" ✓";
+    font-weight:bold;
+  }
+
+  body.a11y-cb .btn.wrong{
+    background:#D55E00 !important;
+    color:#fff !important;
+    outline:4px dashed #fff;
+  }
+
+  body.a11y-cb .btn.wrong::after{
+    content:" ✗";
+    font-weight:bold;
+  }
+
+  /* Responsive */
+  @media (max-width:900px){
+    .choices{
+      grid-template-columns:repeat(3, 1fr);
+    }
+
+    .btn{
+      font-size:10px;
+      min-height:62px;
+    }
+
+    .btn .y{
+      font-size:8px;
+    }
+  }
+
+  @media (max-width:700px){
+    .logo{
+      font-size:36px;
+    }
+
+    .sub{
+      font-size:20px;
+    }
+
+    .text-card{
+      font-size:18px;
+    }
+
+    .btn{
+      font-size:9px;
+      padding:8px 3px;
+      min-height:56px;
+    }
+
+    .btn .y{
+      font-size:7px;
+    }
+
+    .choices{
+      grid-template-columns:repeat(2, 1fr);
+    }
+
+    .hud{
+      font-size:11px;
+    }
+
+    .end-title{
+      font-size:28px;
+    }
+
+    .tut-epoch-name{
+      font-size:16px;
+    }
+
+    .tut-features li{
+      font-size:17px;
+    }
+
+    .a11y-bar{
+      left:10px;
+      right:auto;
+    }
   }
 </style>
 </head>
+
 <body>
 
 <div class="stage">
 
-  <!-- ============ A11Y-LEISTE ============ -->
+  <!-- A11Y-Leiste -->
   <div class="a11y-bar">
     <button class="a11y-btn" id="a11yDysBtn" title="Lesehilfe für LRS / Dyslexie">LRS</button>
     <button class="a11y-btn" id="a11yCbBtn" title="Farbenblind-Modus">CB</button>
-    <button class="a11y-btn" id="toStartBtn" style="font-size:10px; padding:4px 8px; border-color:#888; color:#888; min-width:0;" title="Zum Startbildschirm">⮌ Start</button>
-  <script>
-  // Button "Zum Startbildschirm" immer sichtbar, führt zum Startbildschirm
-  document.getElementById('toStartBtn').onclick = function() {
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    document.getElementById('titleScreen').classList.add('active');
-  };
-  </script>
+    <button class="a11y-btn" id="toStartBtn" title="Zum Startbildschirm">⮌ Start</button>
   </div>
 
-  <!-- ... rest of the file stays unchanged ... -->
+  <!-- Titelbildschirm -->
+  <div id="titleScreen" class="screen active">
+    <div class="logo">LITRIX</div>
+    <div class="sub pixel-font">Das Epochen-Arcade</div>
+    <div class="sub">Texte um 1900</div>
+
+    <div class="blink">DRÜCKE START</div>
+
+    <button class="btn" id="startBtn" style="max-width:260px; margin-top:20px;">
+      START
+    </button>
+
+    <div class="credit">
+      Naturalismus · Impressionismus · Symbolismus · Wiener Moderne · Neuromantik · Expressionismus
+    </div>
+  </div>
+
+  <!-- Tutorial -->
+  <div id="tutorialScreen" class="screen">
+    <div class="tut-head">
+      <span>TRAINING</span>
+      <span class="pages" id="tutPageLabel">1 / 6</span>
+    </div>
+
+    <div class="tut-body">
+      <div class="tut-epoch-name" id="tutName">Epoche</div>
+      <div class="tut-years" id="tutYears">Jahre</div>
+      <div class="tut-tagline" id="tutTagline">Merkhilfe</div>
+
+      <ul class="tut-features" id="tutFeatures"></ul>
+
+      <div class="tut-quote" id="tutQuote"></div>
+    </div>
+
+    <div class="tut-nav">
+      <button class="btn" id="tutPrevBtn">Zurück</button>
+      <div class="dots" id="tutDots"></div>
+      <button class="btn" id="tutNextBtn">Weiter</button>
+    </div>
+  </div>
+
+  <!-- Spiel -->
+  <div id="gameScreen" class="screen">
+    <div class="hud">
+      <div class="item">Punkte: <span id="score">0</span></div>
+      <div class="item">Runde: <span id="round">1</span>/<span id="total">8</span></div>
+      <div class="item">
+        Leben:
+        <span id="lives">
+          <span class="heart">♥</span>
+          <span class="heart">♥</span>
+          <span class="heart">♥</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="game-body">
+      <div class="text-card" id="textCard"></div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="feedback" id="feedback">
+        <button class="next" id="nextBtn">Weiter</button>
+        <div id="feedbackText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ende -->
+  <div id="endScreen" class="screen">
+    <div class="end-title">GAME OVER</div>
+    <div class="end-stats" id="endStats"></div>
+    <div class="end-grade" id="endGrade">A</div>
+    <button class="btn" id="againBtn" style="max-width:280px;">Nochmal spielen</button>
+  </div>
+
+</div>
 
 <script>
-// ... your previous logic ...
-// ===================================================
-// ACCESSIBILITY-TOGGLES
-// ===================================================
-function applyA11y(){
-  document.body.classList.toggle('a11y-dys', localStorage.getItem('versarium_a11y_dys')==='1');
-  document.body.classList.toggle('a11y-cb',  localStorage.getItem('versarium_a11y_cb')==='1');
-  document.getElementById('a11yDysBtn').classList.toggle('on', localStorage.getItem('versarium_a11y_dys')==='1');
-  document.getElementById('a11yCbBtn').classList.toggle('on',  localStorage.getItem('versarium_a11y_cb')==='1');
-}
-document.getElementById('a11yDysBtn').onclick = ()=>{
-  sfxClick();
-  const on = localStorage.getItem('versarium_a11y_dys')==='1';
-  localStorage.setItem('versarium_a11y_dys', on?'0':'1');
-  applyA11y(); // direct immediate feedback
-};
-document.getElementById('a11yCbBtn').onclick = ()=>{
-  sfxClick();
-  const on = localStorage.getItem('versarium_a11y_cb')==='1';
-  localStorage.setItem('versarium_a11y_cb', on?'0':'1');
+document.addEventListener('DOMContentLoaded', function(){
+
+  const epochs = {
+    nat:{
+      name:'Naturalismus',
+      years:'ca. 1880–1900',
+      className:'nat',
+      tagline:'Genau hinschauen: Alltag, Milieu, Armut, soziale Wirklichkeit.',
+      features:[
+        'wirklichkeitsnah und ungeschönt',
+        'soziale Probleme, Armut, Krankheit, Großstadt',
+        'Menschen wirken durch Herkunft und Umwelt bestimmt',
+        'oft genaue Details und Alltagssprache'
+      ],
+      quote:'„Sekundenstil“, genaue Beobachtung, soziale Wirklichkeit.\nDer Mensch erscheint oft als Produkt seiner Umgebung.',
+      source:'Merkhilfe Naturalismus'
+    },
+    imp:{
+      name:'Impressionismus',
+      years:'ca. 1890–1910',
+      className:'imp',
+      tagline:'Augenblick, Stimmung, Sinneseindruck.',
+      features:[
+        'flüchtige Momentaufnahmen',
+        'Farben, Licht, Geräusche, Gerüche',
+        'weniger Handlung, mehr Stimmung',
+        'subjektive Wahrnehmung'
+      ],
+      quote:'Ein Licht, ein Duft, ein Klang — und schon ist der Augenblick vorbei.',
+      source:'Merkhilfe Impressionismus'
+    },
+    sym:{
+      name:'Symbolismus',
+      years:'ca. 1890–1920',
+      className:'sym',
+      tagline:'Geheimnis, Zeichen, Traum, Klang.',
+      features:[
+        'Dinge stehen oft für etwas Tieferes',
+        'geheimnisvolle, künstliche Sprache',
+        'Traum, Seele, Mythos',
+        'Klang und Schönheit sind wichtig'
+      ],
+      quote:'Die Welt wird zum Zeichen. Hinter den Dingen liegt ein verborgenes Geheimnis.',
+      source:'Merkhilfe Symbolismus'
+    },
+    wm:{
+      name:'Wiener Moderne',
+      years:'ca. 1890–1910',
+      className:'wm',
+      tagline:'Ich-Krise, Nervosität, feine Psychologie.',
+      features:[
+        'Innenleben und Bewusstsein',
+        'Identitätskrisen und Nervosität',
+        'Großstadt Wien, Kaffeehauskultur',
+        'feine Andeutungen, Monologe, Masken'
+      ],
+      quote:'Wer bin ich? Welche Rolle spiele ich? Was bleibt vom Ich?',
+      source:'Merkhilfe Wiener Moderne'
+    },
+    nr:{
+      name:'Neuromantik',
+      years:'ca. 1890–1915',
+      className:'nr',
+      tagline:'Sehnsucht, Märchen, Natur, Vergangenheit.',
+      features:[
+        'Rückkehr zu Traum, Märchen und Natur',
+        'Sehnsucht nach Ferne oder Vergangenheit',
+        'romantische Motive',
+        'oft weich, geheimnisvoll, musikalisch'
+      ],
+      quote:'Wald, Nacht, Traum und Ferne — die Welt wird wieder märchenhaft.',
+      source:'Merkhilfe Neuromantik'
+    },
+    exp:{
+      name:'Expressionismus',
+      years:'ca. 1910–1925',
+      className:'exp',
+      tagline:'Schrei, Krise, Großstadt, Zerfall.',
+      features:[
+        'starke Gefühle, Angst, Aufbruch',
+        'Großstadt, Krieg, Weltuntergang',
+        'harte Bilder, grelle Sprache',
+        'das Innere wird nach außen geschleudert'
+      ],
+      quote:'Die Welt zerbricht. Das Ich schreit. Alles ist grell, schnell und bedrohlich.',
+      source:'Merkhilfe Expressionismus'
+    }
+  };
+
+  const epochOrder = ['nat','imp','sym','wm','nr','exp'];
+
+  const quiz = [
+    {
+      text:'In der engen Mietskaserne roch es nach Kohlenstaub und feuchter Wäsche. Der Arbeiter kam spät heim, die Kinder husteten, und auf dem Tisch lag nur trockenes Brot.',
+      answer:'nat',
+      explanation:'Das ist Naturalismus: Armut, Milieu, soziale Wirklichkeit und genaue Alltagsdetails.'
+    },
+    {
+      text:'Ein goldener Streifen Licht zitterte über dem Wasser. Für einen Atemzug schien die Stadt weich und blau, dann verschluckte der Abend alle Farben.',
+      answer:'imp',
+      explanation:'Das ist Impressionismus: Licht, Farbe, kurzer Augenblick und Stimmung.'
+    },
+    {
+      text:'Die schwarze Lilie stand im silbernen Becher. Niemand sprach ihren Namen, doch jeder wusste, dass sie von Schuld und Sehnsucht erzählte.',
+      answer:'sym',
+      explanation:'Das ist Symbolismus: Ein Gegenstand wird zum Zeichen für etwas Tieferes.'
+    },
+    {
+      text:'Er sah sich im Spiegel und erkannte nur eine Rolle. War das sein Gesicht oder nur eine Maske für die anderen im Kaffeehaus?',
+      answer:'wm',
+      explanation:'Das ist Wiener Moderne: Ich-Krise, Maske, Innenleben, feine Psychologie.'
+    },
+    {
+      text:'Durch den mondhellen Wald klang ein fernes Lied. Es war, als öffne sich hinter den Bäumen ein vergessenes Märchenland.',
+      answer:'nr',
+      explanation:'Das ist Neuromantik: Wald, Mond, Lied, Märchen, Sehnsucht und Traum.'
+    },
+    {
+      text:'Die Straßen schrien. Häuser kippten wie schwarze Zähne in den Himmel. Menschen jagten durch Licht und Lärm, als brenne die Welt.',
+      answer:'exp',
+      explanation:'Das ist Expressionismus: grelle Bilder, Großstadt, Angst, Schrei und Zerfall.'
+    },
+    {
+      text:'Die Kamera des Blicks hält jede Bewegung fest: das Zucken der Hand, das Knarren des Bettes, das Fieber im stickigen Zimmer.',
+      answer:'nat',
+      explanation:'Naturalismus: sehr genaue Beobachtung, Krankheit, Milieu und ungeschönte Wirklichkeit.'
+    },
+    {
+      text:'Ein Duft von Regen lag über den Gassen. Schritte klangen weich, Laternen schwammen im Nebel, und alles war nur noch Eindruck.',
+      answer:'imp',
+      explanation:'Impressionismus: Sinneseindrücke, Nebel, Klang, Duft und flüchtige Wahrnehmung.'
+    }
+  ];
+
+  let tutIndex = 0;
+  let current = 0;
+  let score = 0;
+  let lives = 3;
+  let answered = false;
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(function(screen){
+      screen.classList.remove('active');
+    });
+
+    const target = document.getElementById(id);
+    if(target){
+      target.classList.add('active');
+    }
+  }
+
+  function applyA11y(){
+    const dysOn = localStorage.getItem('versarium_a11y_dys') === '1';
+    const cbOn = localStorage.getItem('versarium_a11y_cb') === '1';
+
+    document.body.classList.toggle('a11y-dys', dysOn);
+    document.body.classList.toggle('a11y-cb', cbOn);
+
+    document.getElementById('a11yDysBtn').classList.toggle('on', dysOn);
+    document.getElementById('a11yCbBtn').classList.toggle('on', cbOn);
+  }
+
+  document.getElementById('a11yDysBtn').onclick = function(){
+    const on = localStorage.getItem('versarium_a11y_dys') === '1';
+    localStorage.setItem('versarium_a11y_dys', on ? '0' : '1');
+    applyA11y();
+  };
+
+  document.getElementById('a11yCbBtn').onclick = function(){
+    const on = localStorage.getItem('versarium_a11y_cb') === '1';
+    localStorage.setItem('versarium_a11y_cb', on ? '0' : '1');
+    applyA11y();
+  };
+
+  document.getElementById('toStartBtn').onclick = function(){
+    showScreen('titleScreen');
+  };
+
+  document.getElementById('startBtn').onclick = function(){
+    tutIndex = 0;
+    renderTutorial();
+    showScreen('tutorialScreen');
+  };
+
+  function renderTutorial(){
+    const key = epochOrder[tutIndex];
+    const ep = epochs[key];
+
+    document.getElementById('tutPageLabel').textContent = (tutIndex + 1) + ' / ' + epochOrder.length;
+
+    const name = document.getElementById('tutName');
+    name.textContent = ep.name;
+    name.style.color = 'var(--' + key + ')';
+
+    document.getElementById('tutYears').textContent = ep.years;
+    document.getElementById('tutTagline').textContent = ep.tagline;
+
+    const list = document.getElementById('tutFeatures');
+    list.innerHTML = '';
+
+    ep.features.forEach(function(feature){
+      const li = document.createElement('li');
+      li.textContent = feature;
+      list.appendChild(li);
+    });
+
+    document.getElementById('tutQuote').innerHTML = ep.quote + '<span class="src">' + ep.source + '</span>';
+
+    const dots = document.getElementById('tutDots');
+    dots.innerHTML = '';
+
+    epochOrder.forEach(function(_, i){
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      if(i === tutIndex) dot.classList.add('active');
+      if(i < tutIndex) dot.classList.add('done');
+      dots.appendChild(dot);
+    });
+
+    document.getElementById('tutPrevBtn').textContent = tutIndex === 0 ? 'Titel' : 'Zurück';
+    document.getElementById('tutNextBtn').textContent = tutIndex === epochOrder.length - 1 ? 'Spiel starten' : 'Weiter';
+  }
+
+  document.getElementById('tutPrevBtn').onclick = function(){
+    if(tutIndex === 0){
+      showScreen('titleScreen');
+    } else {
+      tutIndex--;
+      renderTutorial();
+    }
+  };
+
+  document.getElementById('tutNextBtn').onclick = function(){
+    if(tutIndex === epochOrder.length - 1){
+      startGame();
+    } else {
+      tutIndex++;
+      renderTutorial();
+    }
+  };
+
+  function startGame(){
+    current = 0;
+    score = 0;
+    lives = 3;
+    answered = false;
+
+    document.getElementById('total').textContent = quiz.length;
+
+    showScreen('gameScreen');
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    answered = false;
+
+    const q = quiz[current];
+
+    document.getElementById('textCard').textContent = q.text;
+    document.getElementById('score').textContent = score;
+    document.getElementById('round').textContent = current + 1;
+
+    updateLives();
+
+    const feedback = document.getElementById('feedback');
+    feedback.className = 'feedback';
+    document.getElementById('feedbackText').textContent = '';
+
+    const choices = document.getElementById('choices');
+    choices.innerHTML = '';
+
+    epochOrder.forEach(function(key){
+      const ep = epochs[key];
+      const btn = document.createElement('button');
+      btn.className = 'btn ' + ep.className;
+      btn.innerHTML = ep.name + '<span class="y">' + ep.years + '</span>';
+      btn.onclick = function(){
+        chooseAnswer(key, btn);
+      };
+      choices.appendChild(btn);
+    });
+  }
+
+  function chooseAnswer(key, clickedBtn){
+    if(answered) return;
+
+    answered = true;
+
+    const q = quiz[current];
+    const allBtns = document.querySelectorAll('#choices .btn');
+
+    allBtns.forEach(function(btn){
+      btn.classList.add('disabled');
+    });
+
+    const correctKey = q.answer;
+    const correctName = epochs[correctKey].name;
+
+    if(key === correctKey){
+      score++;
+      clickedBtn.classList.remove('disabled');
+      clickedBtn.classList.add('correct');
+
+      showFeedback(true, 'Richtig! Das ist ' + correctName + '. ' + q.explanation);
+    } else {
+      lives--;
+      clickedBtn.classList.remove('disabled');
+      clickedBtn.classList.add('wrong');
+
+      allBtns.forEach(function(btn, index){
+        const btnKey = epochOrder[index];
+        if(btnKey === correctKey){
+          btn.classList.remove('disabled');
+          btn.classList.add('correct');
+        }
+      });
+
+      showFeedback(false, 'Leider falsch. Richtig wäre: ' + correctName + '. ' + q.explanation);
+    }
+
+    updateLives();
+  }
+
+  function showFeedback(right, text){
+    const feedback = document.getElementById('feedback');
+    feedback.className = 'feedback show ' + (right ? 'right' : 'miss');
+
+    document.getElementById('feedbackText').innerHTML =
+      '<b>' + (right ? 'TREFFER!' : 'DANEBEN!') + '</b><br>' + text;
+  }
+
+  document.getElementById('nextBtn').onclick = function(){
+    current++;
+
+    if(lives <= 0 || current >= quiz.length){
+      endGame();
+    } else {
+      renderQuestion();
+    }
+  };
+
+  function updateLives(){
+    const hearts = document.querySelectorAll('#lives .heart');
+
+    hearts.forEach(function(heart, i){
+      if(i < lives){
+        heart.classList.remove('gone');
+      } else {
+        heart.classList.add('gone');
+      }
+    });
+  }
+
+  function endGame(){
+    showScreen('endScreen');
+
+    document.getElementById('endStats').innerHTML =
+      'Punkte: ' + score + ' von ' + quiz.length + '<br>' +
+      'Übrige Leben: ' + lives;
+
+    let grade = 'C';
+
+    if(score >= 7) grade = 'A';
+    else if(score >= 5) grade = 'B';
+    else if(score >= 3) grade = 'C';
+    else grade = 'D';
+
+    document.getElementById('endGrade').textContent = grade;
+  }
+
+  document.getElementById('againBtn').onclick = function(){
+    startGame();
+  };
+
   applyA11y();
-};
-applyA11y();
-// ... rest of your JS ...
+  showScreen('titleScreen');
+
+});
 </script>
+
 </body>
 </html>
